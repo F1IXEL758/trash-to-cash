@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoPoint PET - โครงงานเครื่องรับขวดพลาสติกแลกแต้ม</title>
+    
+    <!-- Google Fonts: Prompt & Inter สำหรับภาษาไทยและตัวเลขที่ทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons สำหรับไอคอนวิทยาศาสตร์และเทคโนโลยี -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- =========================================================================
+         ส่วนของ CSS (สามารถแยกไปไว้ในไฟล์ style.css ได้เมื่อนำขึ้น Hosting)
+         ========================================================================= -->
+    <style>
+        :root {
+            --primary-green: #10B981;
+            --dark-green: #059669;
+            --tech-blue: #0284C7;
+            --dark-blue: #0369A1;
+            --bg-light: #F8FAFC;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+
+        /* พื้นหลังสไตล์โครงงานวิทยาศาสตร์และเทคโนโลยี */
+        .sci-grid-bg {
+            background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* เอฟเฟกต์การ์ดแบบ Glassmorphism และเงาที่นุ่มนวล */
+        .tech-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 10px 25px -5px rgba(2, 132, 199, 0.06), 0 8px 10px -6px rgba(16, 185, 129, 0.04);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .tech-card:hover {
+            box-shadow: 0 20px 30px -10px rgba(2, 132, 199, 0.12), 0 10px 15px -5px rgba(16, 185, 129, 0.08);
+        }
+
+        /* ปุ่มไล่ระดับสีเขียว-น้ำเงิน */
+        .btn-eco-gradient {
+            background: linear-gradient(135deg, #10B981 0%, #0284C7 100%);
+            transition: all 0.3s ease;
+        }
+
+        .btn-eco-gradient:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-eco-gradient:active {
+            transform: translateY(0);
+        }
+
+        /* ซ่อนหน้าอื่นๆ ที่ไม่ได้เลือก */
+        .page-section {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748B;
+        }
+    </style>
+</head>
+<body class="sci-grid-bg min-h-screen flex flex-col">
+
+    <!-- =========================================================================
+         แถบเมนูนำทางด้านบน (Navigation Bar)
+         ========================================================================= -->
+    <nav class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <!-- โลโก้โครงงาน -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="navigateTo('home')">
+                    <div class="w-10 h-10 rounded-xl btn-eco-gradient flex items-center justify-center text-white shadow-md">
+                        <i data-lucide="recycle" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg bg-gradient-to-r from-emerald-600 to-sky-600 bg-clip-text text-transparent">EcoPoint PET</span>
+                        <span class="hidden sm:block text-[11px] text-slate-500 font-medium">Smart Bottle Recycling System</span>
+                    </div>
+                </div>
+
+                <!-- เมนูสำหรับหน้าจอคอมพิวเตอร์ (Desktop Menu) -->
+                <div class="hidden md:flex items-center space-x-2" id="desktop-nav-links">
+                    <button onclick="navigateTo('home')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition" data-page="home">หน้าแรก</button>
+                    <button onclick="navigateTo('rewards')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition" data-page="rewards">ร้านค้ารางวัล</button>
+                    <button id="nav-student-btn" onclick="navigateTo('student')" class="hidden nav-btn px-4 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50 hover:text-emerald-600 transition" data-page="student">ข้อมูลสมาชิก</button>
+                    <button onclick="navigateTo('admin')" class="nav-btn px-4 py-2 rounded-xl text-sm font-medium text-sky-700 hover:bg-sky-50 transition flex items-center gap-1.5" data-page="admin">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i> แอดมิน
+                    </button>
+                </div>
+
+                <!-- ปุ่มเข้าสู่ระบบ / โปรไฟล์ด้านขวา -->
+                <div class="flex items-center gap-2">
+                    <!-- สถานะการเชื่อมต่อ Firebase -->
+                    <div id="db-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200" title="สถานะฐานข้อมูล">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        <span id="db-status-text">กำลังเชื่อมต่อ DB...</span>
+                    </div>
+
+                    <button id="auth-nav-btn" onclick="navigateTo('auth')" class="btn-eco-gradient text-white px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-2 shadow-sm">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>เข้าสู่ระบบ</span>
+                    </button>
+
+                    <button id="logout-nav-btn" onclick="handleLogout()" class="hidden bg-rose-50 text-rose-600 hover:bg-rose-100 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">ออกจากระบบ</span>
+                    </button>
+
+                    <!-- ปุ่มเมนูมือถือ -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- เมนูสำหรับมือถือ (Mobile Drawer) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1">
+            <button onclick="navigateTo('home'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50">หน้าแรก</button>
+            <button onclick="navigateTo('rewards'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50">ร้านค้ารางวัล</button>
+            <button id="mobile-student-btn" onclick="navigateTo('student'); toggleMobileMenu()" class="hidden w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-emerald-50">หน้าสมาชิกนักเรียน</button>
+            <button onclick="navigateTo('admin'); toggleMobileMenu()" class="w-full text-left px-4 py-3 rounded-xl text-sm font-medium text-sky-700 hover:bg-sky-50">ระบบจัดการแอดมิน</button>
+        </div>
+    </nav>
+
+    <!-- =========================================================================
+         ส่วนเนื้อหาหลักของเว็บไซต์ (Main Content Container)
+         ========================================================================= -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- *******************************************************************
+             1. หน้าแรก (HOME PAGE)
+             ******************************************************************* -->
+        <section id="page-home" class="page-section active space-y-10">
+            <!-- Hero Banner -->
+            <div class="tech-card rounded-3xl p-6 sm:p-10 lg:p-12 relative overflow-hidden border-t-4 border-t-emerald-500">
+                <div class="absolute -right-16 -top-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-xs sm:text-sm font-medium">
+                            <i data-lucide="cpu" class="w-4 h-4"></i>
+                            <span>โครงงานวิทยาศาสตร์และเทคโนโลยีเพื่อสิ่งแวดล้อม</span>
+                        </div>
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-800 leading-tight">
+                            เครื่องรับขวดพลาสติก PET <br>
+                            <span class="bg-gradient-to-r from-emerald-600 to-sky-600 bg-clip-text text-transparent">อัจฉริยะแลกแต้มสะสม</span>
+                        </h1>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
+                            นวัตกรรมคัดแยกขวดพลาสติกใส (PET) อัตโนมัติด้วยเซนเซอร์ตรวจจับความโปร่งใสและขนาด เชื่อมต่อระบบฐานข้อมูลออนไลน์แบบเรียลไทม์ เพื่อส่งเสริมการรีไซเคิลภายในโรงเรียนและเปลี่ยนขยะให้เป็นรางวัลสำหรับนักเรียน
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="navigateTo('auth')" class="btn-eco-gradient text-white px-6 py-3.5 rounded-2xl font-medium flex items-center gap-2 shadow-lg">
+                                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                                <span>สมัครสมาชิก / เข้าสู่ระบบ</span>
+                            </button>
+                            <button onclick="navigateTo('rewards')" class="bg-white text-slate-700 border border-slate-300 hover:border-sky-500 hover:text-sky-600 px-6 py-3.5 rounded-2xl font-medium flex items-center gap-2 transition">
+                                <i data-lucide="gift" class="w-5 h-5 text-sky-600"></i>
+                                <span>ดูของรางวัลทั้งหมด</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- ภาพประกอบเชิงเทคโนโลยี (SVG Illustration) -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="w-full max-w-sm bg-gradient-to-br from-emerald-50 to-sky-50 rounded-3xl p-6 border border-emerald-100 shadow-inner">
+                            <svg viewBox="0 0 300 240" class="w-full h-auto drop-shadow-md">
+                                <!-- ตู้รับขวดอัจฉริยะ -->
+                                <rect x="75" y="20" width="150" height="200" rx="20" fill="#FFFFFF" stroke="#0284C7" stroke-width="4"/>
+                                <rect x="95" y="40" width="110" height="45" rx="8" fill="#0F172A"/>
+                                <text x="150" y="67" font-family="Inter, sans-serif" font-size="14" font-weight="bold" fill="#10B981" text-anchor="middle">PET SCANNER</text>
+                                <!-- ช่องใส่ขวด -->
+                                <circle cx="150" cy="125" r="28" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" stroke-dasharray="6 4"/>
+                                <path d="M142 115 L158 115 L162 135 L138 135 Z" fill="#10B981"/>
+                                <rect x="146" y="108" width="8" height="7" rx="2" fill="#059669"/>
+                                <!-- สัญลักษณ์ IoT -->
+                                <path d="M210 45 Q235 45 235 70" fill="none" stroke="#10B981" stroke-width="3" stroke-linecap="round"/>
+                                <path d="M210 35 Q245 35 245 70" fill="none" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/>
+                                <!-- ฐานตู้ -->
+                                <rect x="65" y="215" width="170" height="12" rx="6" fill="#0284C7"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- สถิติภาพรวมของโครงงาน (Real-time Stats) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- การ์ด 1: จำนวนขวดพลาสติกทั้งหมด -->
+                <div class="tech-card rounded-3xl p-6 flex items-center gap-5 border-l-4 border-l-emerald-500">
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="milk" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">ขวดพลาสติก PET ที่รับทั้งหมด</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h2 id="stat-total-bottles" class="text-3xl sm:text-4xl font-bold text-slate-800">0</h2>
+                            <span class="text-sm font-medium text-emerald-600">ขวด</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">อัปเดตแบบเรียลไทม์จากฐานข้อมูล</p>
+                    </div>
+                </div>
+
+                <!-- การ์ด 2: จำนวนนักเรียนที่เข้าร่วม -->
+                <div class="tech-card rounded-3xl p-6 flex items-center gap-5 border-l-4 border-l-sky-500">
+                    <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">นักเรียนที่เข้าร่วมโครงการ</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h2 id="stat-total-students" class="text-3xl sm:text-4xl font-bold text-slate-800">0</h2>
+                            <span class="text-sm font-medium text-sky-600">คน</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">ลงทะเบียนด้วยรหัสนักเรียน</p>
+                    </div>
+                </div>
+
+                <!-- การ์ด 3: ลดปริมาณคาร์บอน (คำนวณอัตโนมัติ 1 ขวด ≈ 0.08 kg CO2) -->
+                <div class="tech-card rounded-3xl p-6 flex items-center gap-5 border-l-4 border-l-teal-500 sm:col-span-2 lg:col-span-1">
+                    <div class="w-16 h-16 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center shrink-0">
+                        <i data-lucide="leaf" class="w-8 h-8"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">ลดการปล่อยก๊าซเรือนกระจก</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h2 id="stat-co2-saved" class="text-3xl sm:text-4xl font-bold text-slate-800">0.00</h2>
+                            <span class="text-sm font-medium text-teal-600">kg CO₂</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mt-1">คำนวณจากค่ามาตรฐานรีไซเคิล PET</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ขั้นตอนการทำงานของระบบ -->
+            <div class="space-y-6">
+                <div class="text-center max-w-2xl mx-auto">
+                    <h2 class="text-2xl font-bold text-slate-800">หลักการทำงานของระบบ EcoPoint PET</h2>
+                    <p class="text-slate-500 text-sm mt-1">กระบวนการทำงานร่วมกันระหว่างฮาร์ดแวร์ตรวจจับขวดและเว็บแอปพลิเคชัน</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="tech-card rounded-2xl p-6 text-center space-y-3">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-sky-100 text-sky-600 flex items-center justify-center font-bold text-lg">1</div>
+                        <h3 class="font-semibold text-lg text-slate-800">ลงทะเบียนรหัสนักเรียน</h3>
+                        <p class="text-sm text-slate-500">สมัครสมาชิกผ่านเว็บไซต์โดยใช้รหัสนักเรียน ชื่อ-นามสกุล และห้องเรียน เพื่อสร้างบัญชีสะสมแต้ม</p>
+                    </div>
+                    <div class="tech-card rounded-2xl p-6 text-center space-y-3">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-lg">2</div>
+                        <h3 class="font-semibold text-lg text-slate-800">หยอดขวดพลาสติก PET</h3>
+                        <p class="text-sm text-slate-500">ระบุรหัสนักเรียนที่หน้าเครื่องรับขวด เซนเซอร์จะตรวจสอบชนิดขวดและส่งข้อมูลแต้มเข้าสู่ระบบทันที</p>
+                    </div>
+                    <div class="tech-card rounded-2xl p-6 text-center space-y-3">
+                        <div class="w-12 h-12 mx-auto rounded-full bg-teal-100 text-teal-600 flex items-center justify-center font-bold text-lg">3</div>
+                        <h3 class="font-semibold text-lg text-slate-800">แลกรับของรางวัล</h3>
+                        <p class="text-sm text-slate-500">ตรวจสอบยอดแต้มสะสมและกดแลกของรางวัลที่ต้องการผ่านหน้าเว็บไซต์ได้ตลอดเวลา</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- *******************************************************************
+             2. หน้าสมัครสมาชิกและเข้าสู่ระบบ (AUTH PAGE)
+             ******************************************************************* -->
+        <section id="page-auth" class="page-section max-w-md mx-auto">
+            <div class="tech-card rounded-3xl p-6 sm:p-8 border-t-4 border-t-sky-500">
+                <!-- แท็บสลับ เข้าสู่ระบบ / สมัครสมาชิก -->
+                <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl mb-6">
+                    <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-sm font-semibold bg-white text-sky-600 shadow-sm transition">เข้าสู่ระบบ</button>
+                    <button id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-800 transition">สมัครสมาชิกใหม่</button>
+                </div>
+
+                <!-- ฟอร์มเข้าสู่ระบบ -->
+                <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div class="text-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">เข้าสู่ระบบนักเรียน</h2>
+                        <p class="text-xs text-slate-500 mt-1">กรอกรหัสนักเรียนของคุณเพื่อเข้าใช้งานระบบ</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">รหัสนักเรียน (ตัวเลข 4-10 หลัก)</label>
+                        <div class="relative">
+                            <i data-lucide="id-card" class="w-5 h-5 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="text" id="login-student-id" required pattern="[0-9]{4,10}" placeholder="เช่น 65001" class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full btn-eco-gradient text-white py-3 rounded-xl font-semibold shadow-md flex items-center justify-center gap-2 mt-2">
+                        <i data-lucide="log-in" class="w-5 h-5"></i>
+                        <span>ตรวจสอบและเข้าสู่ระบบ</span>
+                    </button>
+                </form>
+
+                <!-- ฟอร์มสมัครสมาชิก -->
+                <form id="form-register" onsubmit="handleRegister(event)" class="hidden space-y-4">
+                    <div class="text-center mb-4">
+                        <h2 class="text-xl font-bold text-slate-800">ลงทะเบียนนักเรียนใหม่</h2>
+                        <p class="text-xs text-slate-500 mt-1">สร้างบัญชีเพื่อเริ่มสะสมแต้มจากการรีไซเคิลขวด</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">รหัสนักเรียน *</label>
+                        <input type="text" id="reg-student-id" required pattern="[0-9]{4,10}" placeholder="เช่น 65001 (ตัวเลขเท่านั้น)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">ชื่อ - นามสกุล *</label>
+                        <input type="text" id="reg-fullname" required placeholder="เช่น เด็กชายรักโลก ใจดี" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">ระดับชั้น / ห้องเรียน *</label>
+                        <input type="text" id="reg-classroom" required placeholder="เช่น ม.3/1 หรือ ม.5/2" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full btn-eco-gradient text-white py-3 rounded-xl font-semibold shadow-md flex items-center justify-center gap-2 mt-2">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                        <span>ยืนยันการสมัครสมาชิก</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- *******************************************************************
+             3. หน้าสมาชิกนักเรียน (STUDENT DASHBOARD)
+             ******************************************************************* -->
+        <section id="page-student" class="page-section space-y-8">
+            <!-- ส่วนหัวข้อมูลโปรไฟล์นักเรียน -->
+            <div class="tech-card rounded-3xl p-6 sm:p-8 border-t-4 border-t-emerald-500">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                    <div class="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
+                        <!-- รูปโปรไฟล์พร้อมปุ่มแก้ไข -->
+                        <div class="relative group">
+                            <img id="student-avatar-img" src="https://placehold.co/150x150/10B981/FFFFFF?text=PET" alt="รูปโปรไฟล์นักเรียน" class="w-24 h-24 rounded-full object-cover border-4 border-emerald-100 shadow-md">
+                            <button onclick="openProfileModal()" class="absolute bottom-0 right-0 bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-full shadow-lg transition" title="แก้ไขรูปโปรไฟล์">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                                <span>รหัสนักเรียน:</span>
+                                <span id="student-profile-id">-</span>
+                            </div>
+                            <h2 id="student-profile-name" class="text-2xl font-bold text-slate-800">-</h2>
+                            <p class="text-sm text-slate-500 flex items-center justify-center sm:justify-start gap-1.5">
+                                <i data-lucide="graduation-cap" class="w-4 h-4 text-sky-600"></i>
+                                <span>ห้องเรียน: <strong id="student-profile-class" class="text-slate-700">-</strong></span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- กล่องแสดงแต้มสะสมปัจจุบัน -->
+                    <div class="bg-gradient-to-br from-emerald-500 to-sky-600 text-white rounded-2xl p-5 sm:px-8 text-center shadow-lg w-full md:w-auto">
+                        <p class="text-xs uppercase tracking-wider opacity-90 font-medium">แต้มสะสมคงเหลือ</p>
+                        <div class="flex items-baseline justify-center gap-2 my-1">
+                            <span id="student-profile-points" class="text-4xl font-bold">0</span>
+                            <span class="text-sm font-medium">แต้ม</span>
+                        </div>
+                        <p class="text-xs opacity-90">สะสมขวดแล้วทั้งหมด <span id="student-profile-bottles" class="font-bold">0</span> ขวด</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- รายการรางวัลที่สามารถแลกได้ทันที (Quick Redeem) -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="sparkles" class="w-5 h-5 text-emerald-600"></i>
+                        <span>รางวัลที่แต้มของคุณแลกได้ตอนนี้</span>
+                    </h3>
+                    <button onclick="navigateTo('rewards')" class="text-sm text-sky-600 hover:underline font-medium">ดูร้านค้ารางวัลทั้งหมด →</button>
+                </div>
+                <div id="student-affordable-rewards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- แสดงการ์ดรางวัลที่แต้มพอแลกผ่าน JS -->
+                </div>
+            </div>
+
+            <!-- ตารางประวัติการรับแต้ม และ ประวัติการแลกรางวัล -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- ประวัติการรับแต้ม -->
+                <div class="tech-card rounded-3xl p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i data-lucide="arrow-up-circle" class="w-5 h-5 text-emerald-600"></i>
+                        <span>ประวัติการได้รับแต้ม</span>
+                    </h3>
+                    <div class="overflow-x-auto max-h-80">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-600">
+                                <tr>
+                                    <th class="p-3 rounded-l-xl">วัน/เวลา</th>
+                                    <th class="p-3">รายการ</th>
+                                    <th class="p-3 rounded-r-xl text-right">แต้ม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-earn-history" class="divide-y divide-slate-100">
+                                <tr><td colspan="3" class="p-4 text-center text-slate-400">ยังไม่มีประวัติการรับแต้ม</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- ประวัติการแลกรางวัล -->
+                <div class="tech-card rounded-3xl p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+                        <i data-lucide="shopping-bag" class="w-5 h-5 text-sky-600"></i>
+                        <span>ประวัติการแลกของรางวัล</span>
+                    </h3>
+                    <div class="overflow-x-auto max-h-80">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-50 text-slate-600">
+                                <tr>
+                                    <th class="p-3 rounded-l-xl">วัน/เวลา</th>
+                                    <th class="p-3">ของรางวัล</th>
+                                    <th class="p-3 rounded-r-xl text-right">ใช้แต้ม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-redeem-history" class="divide-y divide-slate-100">
+                                <tr><td colspan="3" class="p-4 text-center text-slate-400">ยังไม่มีประวัติการแลกรางวัล</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- *******************************************************************
+             4. หน้าร้านค้ารางวัล (REWARDS STORE PAGE)
+             ******************************************************************* -->
+        <section id="page-rewards" class="page-section space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 rounded-3xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i data-lucide="gift" class="w-7 h-7 text-emerald-600"></i>
+                        <span>ร้านค้าแลกของรางวัล EcoPoint</span>
+                    </h2>
+                    <p class="text-sm text-slate-500 mt-1">นำแต้มสะสมจากการรีไซเคิลขวดพลาสติก PET มาแลกรับของรางวัลรักษ์โลกและอุปกรณ์การเรียน</p>
+                </div>
+
+                <!-- แสดงแต้มของผู้ใช้ที่ล็อกอินอยู่ -->
+                <div id="store-user-points-box" class="hidden bg-emerald-50 border border-emerald-200 px-5 py-3 rounded-2xl flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
+                        <i data-lucide="coins" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-emerald-700 font-medium">แต้มของคุณ</p>
+                        <p class="text-lg font-bold text-emerald-800"><span id="store-current-points">0</span> แต้ม</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- รายการของรางวัลทั้งหมด (Grid) -->
+            <div id="rewards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- สร้างการ์ดรางวัลแบบไดนามิกจากฐานข้อมูล -->
+            </div>
+        </section>
+
+        <!-- *******************************************************************
+             5. หน้าแอดมิน (ADMIN PANEL PAGE)
+             ******************************************************************* -->
+        <section id="page-admin" class="page-section space-y-6">
+            <!-- ส่วนตรวจสอบรหัสผ่านแอดมินก่อนเข้าใช้งาน -->
+            <div id="admin-lock-screen" class="max-w-md mx-auto tech-card rounded-3xl p-8 text-center space-y-4 border-t-4 border-t-sky-600">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center">
+                    <i data-lucide="lock" class="w-8 h-8"></i>
+                </div>
+                <h2 class="text-xl font-bold text-slate-800">ระบบจัดการสำหรับผู้ดูแลโครงการ</h2>
+                <p class="text-xs text-slate-500">กรุณากรอกรหัสผ่านแอดมินเพื่อเข้าจัดการข้อมูลนักเรียนและของรางวัล <br>(รหัสผ่านทดสอบ: <strong class="text-sky-600">admin1234</strong>)</p>
+                <form onsubmit="handleAdminUnlock(event)" class="space-y-3">
+                    <input type="password" id="admin-password-input" required placeholder="กรอกรหัสผ่านแอดมิน" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-center focus:ring-2 focus:ring-sky-500 outline-none">
+                    <button type="submit" class="w-full btn-eco-gradient text-white py-2.5 rounded-xl font-semibold shadow">ปลดล็อกเข้าสู่ระบบแอดมิน</button>
+                </form>
+            </div>
+
+            <!-- เนื้อหาหลักหน้าแอดมิน (แสดงเมื่อปลดล็อกแล้ว) -->
+            <div id="admin-dashboard-content" class="hidden space-y-8">
+                <!-- หัวข้อและภาพรวมระบบ -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <i data-lucide="shield-check" class="w-7 h-7 text-sky-600"></i>
+                            <span>แผงควบคุมผู้ดูแลระบบ (Admin Dashboard)</span>
+                        </h2>
+                        <p class="text-sm text-slate-500">จัดการคะแนนนักเรียน คลังของรางวัล และตรวจสอบประวัติทั้งหมด</p>
+                    </div>
+                    <button onclick="lockAdmin()" class="self-start sm:self-auto bg-slate-200 hover:bg-slate-300 text-slate-700 px-4 py-2 rounded-xl text-sm font-medium flex items-center gap-1.5 transition">
+                        <i data-lucide="lock" class="w-4 h-4"></i> ล็อกหน้าแอดมิน
+                    </button>
+                </div>
+
+                <!-- ภาพรวมจำนวนขวดและแต้มทั้งหมด -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="tech-card rounded-2xl p-5 border-l-4 border-l-emerald-500">
+                        <p class="text-xs text-slate-500 font-medium">จำนวนขวดสะสมรวมทั้งระบบ</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1"><span id="admin-stat-bottles">0</span> ขวด</p>
+                    </div>
+                    <div class="tech-card rounded-2xl p-5 border-l-4 border-l-sky-500">
+                        <p class="text-xs text-slate-500 font-medium">แต้มสะสมคงเหลือรวมในระบบ</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1"><span id="admin-stat-points">0</span> แต้ม</p>
+                    </div>
+                    <div class="tech-card rounded-2xl p-5 border-l-4 border-l-indigo-500">
+                        <p class="text-xs text-slate-500 font-medium">รายการแลกรางวัลทั้งหมด</p>
+                        <p class="text-2xl font-bold text-slate-800 mt-1"><span id="admin-stat-redeems">0</span> รายการ</p>
+                    </div>
+                </div>
+
+                <!-- แท็บเมนูย่อยในหน้าแอดมิน -->
+                <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                    <button onclick="switchAdminTab('students')" id="admin-tab-students" class="px-4 py-2 rounded-xl text-sm font-semibold bg-sky-600 text-white shadow-sm">จัดการนักเรียนและคะแนน</button>
+                    <button onclick="switchAdminTab('rewards')" id="admin-tab-rewards" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100">จัดการของรางวัล</button>
+                    <button onclick="switchAdminTab('logs')" id="admin-tab-logs" class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 hover:bg-slate-100">ประวัติธุรกรรมทั้งหมด</button>
+                </div>
+
+                <!-- แท็บ 1: รายชื่อนักเรียนและเพิ่ม/ลดคะแนน -->
+                <div id="admin-panel-students" class="tech-card rounded-3xl p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between gap-4">
+                        <h3 class="text-lg font-bold text-slate-800">รายชื่อนักเรียนทั้งหมด</h3>
+                        <!-- ช่องค้นหานักเรียนด้วยรหัสนักเรียน -->
+                        <div class="relative w-full sm:w-72">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                            <input type="text" id="admin-search-student" oninput="renderAdminStudents()" placeholder="ค้นหาด้วยรหัสนักเรียน หรือชื่อ..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="p-3 rounded-l-xl">รหัสนักเรียน</th>
+                                    <th class="p-3">ชื่อ - นามสกุล</th>
+                                    <th class="p-3">ห้องเรียน</th>
+                                    <th class="p-3 text-center">ขวดสะสม</th>
+                                    <th class="p-3 text-center">แต้มคงเหลือ</th>
+                                    <th class="p-3 rounded-r-xl text-right">ปรับปรุงคะแนนด้วยตนเอง</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-students-tbody" class="divide-y divide-slate-100">
+                                <!-- แสดงข้อมูลนักเรียนผ่าน JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- แท็บ 2: จัดการของรางวัล (เพิ่ม / แก้ไข / ลบ) -->
+                <div id="admin-panel-rewards" class="hidden space-y-6">
+                    <div class="tech-card rounded-3xl p-6">
+                        <h3 id="reward-form-title" class="text-lg font-bold text-slate-800 mb-4">เพิ่มของรางวัลใหม่</h3>
+                        <form id="admin-reward-form" onsubmit="handleSaveReward(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                            <input type="hidden" id="edit-reward-id">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อของรางวัล *</label>
+                                <input type="text" id="reward-name-input" required placeholder="เช่น สมุดโน้ตรีไซเคิล" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">แต้มที่ใช้แลก *</label>
+                                <input type="number" id="reward-points-input" required min="1" placeholder="เช่น 50" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">จำนวนคงเหลือ (ชิ้น) *</label>
+                                <input type="number" id="reward-stock-input" required min="0" placeholder="เช่น 20" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">URL รูปภาพ (ไม่บังคับ)</label>
+                                <input type="url" id="reward-img-input" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-emerald-500">
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="submit" class="flex-1 btn-eco-gradient text-white py-2 px-4 rounded-xl text-sm font-semibold shadow">บันทึกข้อมูล</button>
+                                <button type="button" id="cancel-edit-reward-btn" onclick="resetRewardForm()" class="hidden bg-slate-200 text-slate-700 py-2 px-3 rounded-xl text-sm font-medium">ยกเลิก</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tech-card rounded-3xl p-6">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">รายการของรางวัลในคลัง</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-100 text-slate-700">
+                                    <tr>
+                                        <th class="p-3 rounded-l-xl">รูปภาพ</th>
+                                        <th class="p-3">ชื่อรางวัล</th>
+                                        <th class="p-3 text-center">แต้มที่ใช้</th>
+                                        <th class="p-3 text-center">คงเหลือ</th>
+                                        <th class="p-3 rounded-r-xl text-right">จัดการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-rewards-tbody" class="divide-y divide-slate-100">
+                                    <!-- แสดงรายการรางวัลผ่าน JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- แท็บ 3: ประวัติการรับแต้มและแลกรางวัลทั้งหมด -->
+                <div id="admin-panel-logs" class="hidden tech-card rounded-3xl p-6 space-y-4">
+                    <h3 class="text-lg font-bold text-slate-800">ประวัติการรับแต้มและแลกรางวัลทั้งหมดในระบบ</h3>
+                    <div class="overflow-x-auto max-h-96">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-slate-100 text-slate-700">
+                                <tr>
+                                    <th class="p-3 rounded-l-xl">วัน/เวลา</th>
+                                    <th class="p-3">รหัสนักเรียน</th>
+                                    <th class="p-3">ประเภท</th>
+                                    <th class="p-3">รายละเอียด</th>
+                                    <th class="p-3 rounded-r-xl text-right">จำนวนแต้ม</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-logs-tbody" class="divide-y divide-slate-100">
+                                <!-- แสดงประวัติทั้งหมดผ่าน JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================================
+         ส่วนท้ายเว็บไซต์ (Footer)
+         ========================================================================= -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs sm:text-sm text-slate-500 space-y-1">
+            <p class="font-semibold text-slate-700">โครงงานวิทยาศาสตร์และเทคโนโลยี: เครื่องรับขวดพลาสติก PET เพื่อแลกแต้มสะสม (EcoPoint PET)</p>
+            <p>พัฒนาด้วย HTML5, CSS3, JavaScript และรองรับการเชื่อมต่อฐานข้อมูล Firebase Realtime Database</p>
+        </div>
+    </footer>
+
+    <!-- =========================================================================
+         หน้าต่างป๊อปอัป (Modals & Toast Notifications) แทนการใช้ alert()
+         ========================================================================= -->
+    <!-- Modal แก้ไขรูปโปรไฟล์ -->
+    <div id="profile-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+                <h3 class="text-lg font-bold text-slate-800">แก้ไขรูปโปรไฟล์นักเรียน</h3>
+                <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3">
+                <p class="text-xs text-slate-500">เลือกรูปอวตารสำเร็จรูป หรือวางลิงก์รูปภาพ (URL) ของคุณ</p>
+                <div class="grid grid-cols-4 gap-3 py-2">
+                    <img onclick="selectPresetAvatar('https://placehold.co/150x150/10B981/FFFFFF?text=ECO')" src="https://placehold.co/150x150/10B981/FFFFFF?text=ECO" class="w-14 h-14 rounded-full cursor-pointer border-2 border-transparent hover:border-emerald-500 mx-auto">
+                    <img onclick="selectPresetAvatar('https://placehold.co/150x150/0284C7/FFFFFF?text=SCI')" src="https://placehold.co/150x150/0284C7/FFFFFF?text=SCI" class="w-14 h-14 rounded-full cursor-pointer border-2 border-transparent hover:border-sky-500 mx-auto">
+                    <img onclick="selectPresetAvatar('https://placehold.co/150x150/0D9488/FFFFFF?text=PET')" src="https://placehold.co/150x150/0D9488/FFFFFF?text=PET" class="w-14 h-14 rounded-full cursor-pointer border-2 border-transparent hover:border-teal-500 mx-auto">
+                    <img onclick="selectPresetAvatar('https://placehold.co/150x150/2563EB/FFFFFF?text=BOT')" src="https://placehold.co/150x150/2563EB/FFFFFF?text=BOT" class="w-14 h-14 rounded-full cursor-pointer border-2 border-transparent hover:border-blue-600 mx-auto">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">หรือใส่ URL รูปภาพ</label>
+                    <input type="url" id="custom-avatar-url" placeholder="https://example.com/my-photo.jpg" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm outline-none focus:border-sky-500">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeProfileModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">ยกเลิก</button>
+                <button onclick="saveProfileAvatar()" class="btn-eco-gradient text-white px-5 py-2 rounded-xl text-sm font-semibold">บันทึกรูปโปรไฟล์</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ยืนยันการแลกรางวัล / ปรับคะแนน -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl text-center">
+            <div id="confirm-modal-icon" class="w-14 h-14 mx-auto rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="help-circle" class="w-8 h-8"></i>
+            </div>
+            <h3 id="confirm-modal-title" class="text-lg font-bold text-slate-800">ยืนยันการทำรายการ</h3>
+            <p id="confirm-modal-message" class="text-sm text-slate-600">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">ยกเลิก</button>
+                <button id="confirm-modal-yes-btn" class="flex-1 py-2.5 rounded-xl text-sm font-semibold btn-eco-gradient text-white">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- กล่องแจ้งเตือนมุมขวาล่าง (Toast Notification) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- =========================================================================
+         ส่วนของ JAVASCRIPT และการเชื่อมต่อ FIREBASE REALTIME DATABASE
+         (สามารถแยกไปไว้ในไฟล์ app.js ได้เมื่อนำขึ้น Hosting)
+         ========================================================================= -->
+    <script type="module">
+        // 1. นำเข้า Firebase SDK (รองรับทั้ง Realtime Database และ Firestore ตามโครงสร้างมาตรฐาน)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getDatabase, ref, set, get, push, update, remove, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        /**
+         * =====================================================================
+         * การตั้งค่า FIREBASE REALTIME DATABASE
+         * หมายเหตุ: หากนำโค้ดไปรันบนโฮสติ้งภายนอก (เช่น GitHub Pages, Vercel)
+         * ให้นำค่า firebaseConfig ของโปรเจกต์คุณมาแทนที่ในส่วนนี้
+         * =====================================================================
+         */
+        const defaultFirebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        // ตรวจสอบว่ามี Config จากสภาพแวดล้อมหรือไม่
+        const firebaseConfig = (typeof __firebase_config !== 'undefined')
+            ? JSON.parse(__firebase_config)
+            : defaultFirebaseConfig;
+
+        // กำหนด Path หลักของโครงงานในฐานข้อมูล
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ecopoint-pet-project';
+        const DB_ROOT = `artifacts/${appId}/public/data/ecopoint_pet`;
+
+        let app, db, auth;
+        let isFirebaseReady = false;
+
+        // ตัวแปรเก็บข้อมูลที่ซิงค์แบบเรียลไทม์จาก Firebase Realtime Database
+        let appState = {
+            students: {},   // เก็บข้อมูลนักเรียนตามรหัสนักเรียน
+            rewards: {},    // เก็บรายการของรางวัล
+            logs: {},       // เก็บประวัติการรับแต้มและแลกรางวัล
+            currentUser: null, // รหัสนักเรียนที่กำลังเข้าสู่ระบบ
+            isAdminUnlocked: false
+        };
+
+        // เริ่มต้นเชื่อมต่อ Firebase
+        async function initFirebase() {
+            try {
+                // ตรวจสอบว่ามีการตั้งค่า databaseURL หรือ config จริงหรือไม่
+                if (!firebaseConfig.apiKey || firebaseConfig.apiKey === "YOUR_API_KEY") {
+                    updateDbStatus("กรุณาใส่ Firebase Config", "amber");
+                    console.warn("ยังไม่ได้ตั้งค่า Firebase Config กรุณาใส่ค่าจาก Firebase Console");
+                    return;
+                }
+
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                
+                // ยืนยันตัวตนก่อนเข้าถึงฐานข้อมูล
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                // ตรวจสอบว่ามี databaseURL สำหรับ Realtime Database หรือไม่
+                if (firebaseConfig.databaseURL) {
+                    db = getDatabase(app);
+                    isFirebaseReady = true;
+                    updateDbStatus("เชื่อมต่อ Realtime DB แล้ว", "emerald");
+                    setupRealtimeListeners();
+                    seedInitialRewardsIfEmpty();
+                } else {
+                    updateDbStatus("ไม่พบ databaseURL ใน Config", "rose");
+                    showToast("กรุณาเปิดใช้งาน Realtime Database และเพิ่ม databaseURL ใน Config", "error");
+                }
+            } catch (error) {
+                console.error("Firebase Init Error:", error);
+                updateDbStatus("เชื่อมต่อฐานข้อมูลล้มเหลว", "rose");
+                showToast("ไม่สามารถเชื่อมต่อฐานข้อมูลได้: " + error.message, "error");
+            }
+        }
+
+        // ฟังก์ชันดักฟังการเปลี่ยนแปลงข้อมูลแบบ Real-time จาก Firebase Realtime Database
+        function setupRealtimeListeners() {
+            // 1. ฟังข้อมูลนักเรียนทั้งหมด
+            const studentsRef = ref(db, `${DB_ROOT}/students`);
+            onValue(studentsRef, (snapshot) => {
+                appState.students = snapshot.val() || {};
+                refreshAllViews();
+            }, (error) => {
+                console.error("Students Read Error:", error);
+            });
+
+            // 2. ฟังข้อมูลของรางวัลทั้งหมด
+            const rewardsRef = ref(db, `${DB_ROOT}/rewards`);
+            onValue(rewardsRef, (snapshot) => {
+                appState.rewards = snapshot.val() || {};
+                refreshAllViews();
+            }, (error) => {
+                console.error("Rewards Read Error:", error);
+            });
+
+            // 3. ฟังข้อมูลประวัติธุรกรรมทั้งหมด
+            const logsRef = ref(db, `${DB_ROOT}/logs`);
+            onValue(logsRef, (snapshot) => {
+                appState.logs = snapshot.val() || {};
+                refreshAllViews();
+            }, (error) => {
+                console.error("Logs Read Error:", error);
+            });
+        }
+
+        // สร้างของรางวัลเริ่มต้นในฐานข้อมูลหากยังไม่มีข้อมูลเลย
+        async function seedInitialRewardsIfEmpty() {
+            if (!isFirebaseReady) return;
+            const rewardsRef = ref(db, `${DB_ROOT}/rewards`);
+            const snapshot = await get(rewardsRef);
+            if (!snapshot.exists()) {
+                const initialRewards = {
+                    "rew_01": {
+                        name: "ปากกาเจลรักษ์โลก (หมึกน้ำเงิน)",
+                        points: 20,
+                        stock: 50,
+                        image: "https://placehold.co/400x300/10B981/FFFFFF?text=Eco+Pen+(20+Pts)"
+                    },
+                    "rew_02": {
+                        name: "สมุดโน้ตกระดาษถนอมสายตา A5",
+                        points: 40,
+                        stock: 30,
+                        image: "https://placehold.co/400x300/0284C7/FFFFFF?text=Eco+Notebook+(40+Pts)"
+                    },
+                    "rew_03": {
+                        name: "กระเป๋าผ้าแคนวาส EcoPoint",
+                        points: 100,
+                        stock: 15,
+                        image: "https://placehold.co/400x300/0D9488/FFFFFF?text=Canvas+Bag+(100+Pts)"
+                    },
+                    "rew_04": {
+                        name: "กระบอกน้ำสแตนเลสเก็บความเย็น",
+                        points: 200,
+                        stock: 10,
+                        image: "https://placehold.co/400x300/0369A1/FFFFFF?text=Thermo+Flask+(200+Pts)"
+                    }
+                };
+                await set(rewardsRef, initialRewards);
+            }
+        }
+
+        // =====================================================================
+        // ฟังก์ชันจัดการระบบสมาชิก (สมัครสมาชิก / เข้าสู่ระบบ / ออกจากระบบ)
+        // =====================================================================
+        window.handleRegister = async function(event) {
+            event.preventDefault();
+            if (!checkDbConnection()) return;
+
+            const studentId = document.getElementById('reg-student-id').value.trim();
+            const fullName = document.getElementById('reg-fullname').value.trim();
+            const classroom = document.getElementById('reg-classroom').value.trim();
+
+            if (!studentId || !fullName || !classroom) {
+                showToast("กรุณากรอกข้อมูลให้ครบทุกช่อง", "error");
+                return;
+            }
+
+            try {
+                // ตรวจสอบว่ามีรหัสนักเรียนนี้ในฐานข้อมูลแล้วหรือยัง
+                const studentRef = ref(db, `${DB_ROOT}/students/${studentId}`);
+                const snapshot = await get(studentRef);
+
+                if (snapshot.exists()) {
+                    showToast(`รหัสนักเรียน ${studentId} มีอยู่ในระบบแล้ว กรุณาเข้าสู่ระบบ`, "error");
+                    return;
+                }
+
+                // บันทึกข้อมูลนักเรียนใหม่ลง Firebase Realtime Database
+                const newStudentData = {
+                    studentId: studentId,
+                    fullName: fullName,
+                    classroom: classroom,
+                    points: 0,
+                    totalBottles: 0,
+                    avatar: `https://placehold.co/150x150/10B981/FFFFFF?text=${studentId}`,
+                    createdAt: Date.now()
+                };
+
+                await set(studentRef, newStudentData);
+
+                // เข้าสู่ระบบให้อัตโนมัติหลังสมัครเสร็จ
+                appState.currentUser = studentId;
+                document.getElementById('form-register').reset();
+                updateAuthUI();
+                showToast("สมัครสมาชิกสำเร็จ! ยินดีต้อนรับสู่ EcoPoint PET", "success");
+                navigateTo('student');
+            } catch (error) {
+                console.error("Register Error:", error);
+                showToast("เกิดข้อผิดพลาดในการสมัครสมาชิก", "error");
+            }
+        };
+
+        window.handleLogin = async function(event) {
+            event.preventDefault();
+            if (!checkDbConnection()) return;
+
+            const studentId = document.getElementById('login-student-id').value.trim();
+            if (!studentId) return;
+
+            try {
+                // ตรวจสอบข้อมูลใน Firebase ก่อนเข้าสู่ระบบ
+                const studentRef = ref(db, `${DB_ROOT}/students/${studentId}`);
+                const snapshot = await get(studentRef);
+
+                if (!snapshot.exists()) {
+                    showToast(`ไม่พบรหัสนักเรียน ${studentId} ในระบบ กรุณาสมัครสมาชิกก่อน`, "error");
+                    return;
+                }
+
+                appState.currentUser = studentId;
+                document.getElementById('form-login').reset();
+                updateAuthUI();
+                showToast(`เข้าสู่ระบบสำเร็จ สวัสดี ${snapshot.val().fullName}`, "success");
+                navigateTo('student');
+            } catch (error) {
+                console.error("Login Error:", error);
+                showToast("เกิดข้อผิดพลาดในการตรวจสอบข้อมูล", "error");
+            }
+        };
+
+        window.handleLogout = function() {
+            appState.currentUser = null;
+            updateAuthUI();
+            showToast("ออกจากระบบเรียบร้อยแล้ว", "info");
+            navigateTo('home');
+        };
+
+        // =====================================================================
+        // ฟังก์ชันแลกของรางวัล (ตรวจสอบแต้มก่อนแลก และบันทึกลงฐานข้อมูล)
+        // =====================================================================
+        window.requestRedeemReward = function(rewardId) {
+            if (!appState.currentUser) {
+                showToast("กรุณาเข้าสู่ระบบด้วยรหัสนักเรียนก่อนแลกของรางวัล", "error");
+                navigateTo('auth');
+                return;
+            }
+
+            const student = appState.students[appState.currentUser];
+            const reward = appState.rewards[rewardId];
+
+            if (!student || !reward) return;
+
+            // ตรวจสอบสต็อกและแต้มสะสม
+            if (reward.stock <= 0) {
+                showToast("ขออภัย ของรางวัลรายการนี้หมดชั่วคราว", "error");
+                return;
+            }
+
+            if (student.points < reward.points) {
+                showToast(`แต้มสะสมไม่เพียงพอ (คุณมี ${student.points} แต้ม ต้องการ ${reward.points} แต้ม)`, "error");
+                return;
+            }
+
+            // เปิด Modal ยืนยันการแลก
+            openConfirmModal(
+                "ยืนยันการแลกของรางวัล",
+                `คุณต้องการใช้ ${reward.points} แต้ม เพื่อแลก "${reward.name}" ใช่หรือไม่?`,
+                async () => {
+                    await executeRedeemReward(rewardId);
+                }
+            );
+        };
+
+        async function executeRedeemReward(rewardId) {
+            if (!checkDbConnection()) return;
+            const studentId = appState.currentUser;
+            const student = appState.students[studentId];
+            const reward = appState.rewards[rewardId];
+
+            try {
+                // หักแต้มนักเรียน
+                const newPoints = student.points - reward.points;
+                await update(ref(db, `${DB_ROOT}/students/${studentId}`), {
+                    points: newPoints
+                });
+
+                // ลดจำนวนของรางวัลในคลัง
+                await update(ref(db, `${DB_ROOT}/rewards/${rewardId}`), {
+                    stock: Math.max(0, reward.stock - 1)
+                });
+
+                // บันทึกประวัติการแลกรางวัลลง logs
+                const newLogRef = push(ref(db, `${DB_ROOT}/logs`));
+                await set(newLogRef, {
+                    studentId: studentId,
+                    studentName: student.fullName,
+                    type: "redeem",
+                    description: `แลกรางวัล: ${reward.name}`,
+                    points: -reward.points,
+                    timestamp: Date.now()
+                });
+
+                showToast(`แลกรับ "${reward.name}" สำเร็จ!`, "success");
+            } catch (error) {
+                console.error("Redeem Error:", error);
+                showToast("เกิดข้อผิดพลาดในการแลกรางวัล", "error");
+            }
+        }
+
+        // =====================================================================
+        // ฟังก์ชันแก้ไขรูปโปรไฟล์นักเรียน
+        // =====================================================================
+        window.openProfileModal = function() {
+            if (!appState.currentUser) return;
+            const currentAvatar = appState.students[appState.currentUser]?.avatar || "";
+            document.getElementById('custom-avatar-url').value = currentAvatar;
+            document.getElementById('profile-modal').classList.remove('hidden');
+        };
+
+        window.closeProfileModal = function() {
+            document.getElementById('profile-modal').classList.add('hidden');
+        };
+
+        window.selectPresetAvatar = function(url) {
+            document.getElementById('custom-avatar-url').value = url;
+        };
+
+        window.saveProfileAvatar = async function() {
+            if (!checkDbConnection() || !appState.currentUser) return;
+            const newUrl = document.getElementById('custom-avatar-url').value.trim();
+            if (!newUrl) {
+                showToast("กรุณาระบุ URL รูปภาพหรือเลือกรูปอวตาร", "error");
+                return;
+            }
+
+            try {
+                await update(ref(db, `${DB_ROOT}/students/${appState.currentUser}`), {
+                    avatar: newUrl
+                });
+                closeProfileModal();
+                showToast("อัปเดตรูปโปรไฟล์เรียบร้อยแล้ว", "success");
+            } catch (error) {
+                console.error("Avatar Update Error:", error);
+                showToast("ไม่สามารถบันทึกรูปโปรไฟล์ได้", "error");
+            }
+        };
+
+        // =====================================================================
+        // ฟังก์ชันสำหรับแอดมิน (ปลดล็อก / เพิ่ม-ลดแต้ม / จัดการรางวัล)
+        // =====================================================================
+        window.handleAdminUnlock = function(event) {
+            event.preventDefault();
+            const pwd = document.getElementById('admin-password-input').value;
+            // รหัสผ่านแอดมินเริ่มต้นสำหรับโครงงาน
+            if (pwd === "admin1234") {
+                appState.isAdminUnlocked = true;
+                document.getElementById('admin-password-input').value = "";
+                document.getElementById('admin-lock-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard-content').classList.remove('hidden');
+                showToast("เข้าสู่ระบบแอดมินสำเร็จ", "success");
+                refreshAllViews();
+            } else {
+                showToast("รหัสผ่านแอดมินไม่ถูกต้อง", "error");
+            }
+        };
+
+        window.lockAdmin = function() {
+            appState.isAdminUnlocked = false;
+            document.getElementById('admin-lock-screen').classList.remove('hidden');
+            document.getElementById('admin-dashboard-content').classList.add('hidden');
+        };
+
+        // เพิ่มหรือลดคะแนนนักเรียนด้วยตนเอง
+        window.adjustStudentPoints = async function(studentId, deltaPoints) {
+            if (!checkDbConnection()) return;
+            const student = appState.students[studentId];
+            if (!student) return;
+
+            const newPoints = Math.max(0, (student.points || 0) + deltaPoints);
+            // หากเพิ่มแต้ม ให้ถือว่าเป็นการเพิ่มจำนวนขวดด้วย (เช่น 1 ขวด = 10 แต้ม หรือปรับตามสัดส่วน)
+            const bottleDelta = deltaPoints > 0 ? Math.max(1, Math.round(deltaPoints / 10)) : 0;
+            const newBottles = (student.totalBottles || 0) + bottleDelta;
+
+            try {
+                await update(ref(db, `${DB_ROOT}/students/${studentId}`), {
+                    points: newPoints,
+                    totalBottles: newBottles
+                });
+
+                const newLogRef = push(ref(db, `${DB_ROOT}/logs`));
+                await set(newLogRef, {
+                    studentId: studentId,
+                    studentName: student.fullName,
+                    type: deltaPoints >= 0 ? "earn" : "adjust",
+                    description: deltaPoints >= 0 ? `แอดมินเพิ่มแต้ม (+${bottleDelta} ขวด)` : `แอดมินหักแต้มด้วยตนเอง`,
+                    points: deltaPoints,
+                    timestamp: Date.now()
+                });
+
+                showToast(`ปรับปรุงคะแนนของ ${student.fullName} เรียบร้อย (${deltaPoints > 0 ? '+' : ''}${deltaPoints} แต้ม)`, "success");
+            } catch (error) {
+                console.error("Adjust Points Error:", error);
+                showToast("เกิดข้อผิดพลาดในการปรับคะแนน", "error");
+            }
+        };
+
+        // บันทึกของรางวัล (เพิ่มใหม่ หรือ แก้ไขของเดิม)
+        window.handleSaveReward = async function(event) {
+            event.preventDefault();
+            if (!checkDbConnection()) return;
+
+            const editId = document.getElementById('edit-reward-id').value;
+            const name = document.getElementById('reward-name-input').value.trim();
+            const points = parseInt(document.getElementById('reward-points-input').value, 10);
+            const stock = parseInt(document.getElementById('reward-stock-input').value, 10);
+            let image = document.getElementById('reward-img-input').value.trim();
+
+            if (!image) {
+                image = `https://placehold.co/400x300/10B981/FFFFFF?text=${encodeURIComponent(name)}`;
+            }
+
+            try {
+                if (editId) {
+                    // แก้ไขรางวัลเดิม
+                    await update(ref(db, `${DB_ROOT}/rewards/${editId}`), {
+                        name, points, stock, image
+                    });
+                    showToast("แก้ไขข้อมูลของรางวัลเรียบร้อย", "success");
+                } else {
+                    // เพิ่มรางวัลใหม่
+                    const newRewardRef = push(ref(db, `${DB_ROOT}/rewards`));
+                    await set(newRewardRef, {
+                        name, points, stock, image
+                    });
+                    showToast("เพิ่มของรางวัลใหม่เรียบร้อย", "success");
+                }
+                resetRewardForm();
+            } catch (error) {
+                console.error("Save Reward Error:", error);
+                showToast("ไม่สามารถบันทึกของรางวัลได้", "error");
+            }
+        };
+
+        window.editReward = function(rewardId) {
+            const reward = appState.rewards[rewardId];
+            if (!reward) return;
+
+            document.getElementById('edit-reward-id').value = rewardId;
+            document.getElementById('reward-name-input').value = reward.name;
+            document.getElementById('reward-points-input').value = reward.points;
+            document.getElementById('reward-stock-input').value = reward.stock;
+            document.getElementById('reward-img-input').value = reward.image;
+
+            document.getElementById('reward-form-title').textContent = "แก้ไขข้อมูลของรางวัล";
+            document.getElementById('cancel-edit-reward-btn').classList.remove('hidden');
+        };
+
+        window.resetRewardForm = function() {
+            document.getElementById('admin-reward-form').reset();
+            document.getElementById('edit-reward-id').value = "";
+            document.getElementById('reward-form-title').textContent = "เพิ่มของรางวัลใหม่";
+            document.getElementById('cancel-edit-reward-btn').classList.add('hidden');
+        };
+
+        window.deleteReward = function(rewardId) {
+            const reward = appState.rewards[rewardId];
+            if (!reward) return;
+
+            openConfirmModal(
+                "ยืนยันการลบของรางวัล",
+                `คุณต้องการลบ "${reward.name}" ออกจากระบบใช่หรือไม่?`,
+                async () => {
+                    if (!checkDbConnection()) return;
+                    await remove(ref(db, `${DB_ROOT}/rewards/${rewardId}`));
+                    showToast("ลบของรางวัลเรียบร้อยแล้ว", "info");
+                }
+            );
+        };
+
+        // =====================================================================
+        // ฟังก์ชันอัปเดตการแสดงผล (UI Rendering)
+        // =====================================================================
+        function refreshAllViews() {
+            renderHomeStats();
+            renderRewardsStore();
+            if (appState.currentUser) {
+                renderStudentDashboard();
+            }
+            if (appState.isAdminUnlocked) {
+                renderAdminDashboard();
+            }
+            lucide.createIcons();
+        }
+
+        // อัปเดตตัวเลขสถิติหน้าแรก
+        function renderHomeStats() {
+            const studentList = Object.values(appState.students);
+            const totalStudents = studentList.length;
+            const totalBottles = studentList.reduce((sum, s) => sum + (Number(s.totalBottles) || 0), 0);
+            const co2Saved = (totalBottles * 0.08).toFixed(2); // 1 ขวด PET 600ml ลด CO2 ได้ประมาณ 80 กรัม
+
+            document.getElementById('stat-total-bottles').textContent = totalBottles.toLocaleString();
+            document.getElementById('stat-total-students').textContent = totalStudents.toLocaleString();
+            document.getElementById('stat-co2-saved').textContent = co2Saved;
+        }
+
+        // อัปเดตหน้าสมาชิกนักเรียน
+        function renderStudentDashboard() {
+            const student = appState.students[appState.currentUser];
+            if (!student) return;
+
+            document.getElementById('student-profile-id').textContent = student.studentId;
+            document.getElementById('student-profile-name').textContent = student.fullName;
+            document.getElementById('student-profile-class').textContent = student.classroom;
+            document.getElementById('student-profile-points').textContent = (student.points || 0).toLocaleString();
+            document.getElementById('student-profile-bottles').textContent = (student.totalBottles || 0).toLocaleString();
+            
+            const avatarImg = document.getElementById('student-avatar-img');
+            avatarImg.src = student.avatar || `https://placehold.co/150x150/10B981/FFFFFF?text=${student.studentId}`;
+            avatarImg.onerror = () => { avatarImg.src = `https://placehold.co/150x150/10B981/FFFFFF?text=PET`; };
+
+            // แสดงรายการรางวัลที่แต้มพอแลก
+            const affordableContainer = document.getElementById('student-affordable-rewards');
+            const rewardsEntries = Object.entries(appState.rewards).filter(([_, r]) => r.stock > 0 && r.points <= (student.points || 0));
+
+            if (rewardsEntries.length === 0) {
+                affordableContainer.innerHTML = `<div class="col-span-full bg-white p-6 rounded-2xl border border-slate-200 text-center text-sm text-slate-500">ยังไม่มีรางวัลที่แต้มเพียงพอแลกในขณะนี้ สะสมขวดพลาสติกเพิ่มอีกนิดนะ!</div>`;
+            } else {
+                affordableContainer.innerHTML = rewardsEntries.map(([id, r]) => `
+                    <div class="bg-white rounded-2xl p-4 border border-emerald-200 shadow-sm flex flex-col justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <img src="${r.image}" onerror="this.src='https://placehold.co/100x100/10B981/FFFFFF?text=Gift'" class="w-14 h-14 rounded-xl object-cover">
+                            <div>
+                                <h4 class="font-semibold text-sm text-slate-800 line-clamp-1">${r.name}</h4>
+                                <span class="text-xs font-bold text-emerald-600">${r.points} แต้ม</span>
+                            </div>
+                        </div>
+                        <button onclick="requestRedeemReward('${id}')" class="w-full py-2 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-semibold transition">แลกรางวัลทันที</button>
+                    </div>
+                `).join('');
+            }
+
+            // กรองประวัติของนักเรียนคนนี้
+            const allLogs = Object.values(appState.logs)
+                .filter(log => log.studentId === student.studentId)
+                .sort((a, b) => b.timestamp - a.timestamp);
+
+            const earnLogs = allLogs.filter(l => l.points > 0);
+            const redeemLogs = allLogs.filter(l => l.points < 0);
+
+            document.getElementById('student-earn-history').innerHTML = earnLogs.length
+                ? earnLogs.map(l => `
+                    <tr>
+                        <td class="p-3 text-xs text-slate-500">${formatDate(l.timestamp)}</td>
+                        <td class="p-3 font-medium text-slate-700">${l.description}</td>
+                        <td class="p-3 text-right font-bold text-emerald-600">+${l.points}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="3" class="p-4 text-center text-slate-400">ยังไม่มีประวัติการรับแต้ม</td></tr>`;
+
+            document.getElementById('student-redeem-history').innerHTML = redeemLogs.length
+                ? redeemLogs.map(l => `
+                    <tr>
+                        <td class="p-3 text-xs text-slate-500">${formatDate(l.timestamp)}</td>
+                        <td class="p-3 font-medium text-slate-700">${l.description}</td>
+                        <td class="p-3 text-right font-bold text-rose-600">${l.points}</td>
+                    </tr>
+                `).join('')
+                : `<tr><td colspan="3" class="p-4 text-center text-slate-400">ยังไม่มีประวัติการแลกรางวัล</td></tr>`;
+        }
+
+        // อัปเดตหน้าร้านค้ารางวัล
+        function renderRewardsStore() {
+            const userPointsBox = document.getElementById('store-user-points-box');
+            let userPoints = 0;
+
+            if (appState.currentUser && appState.students[appState.currentUser]) {
+                userPoints = appState.students[appState.currentUser].points || 0;
+                userPointsBox.classList.remove('hidden');
+                document.getElementById('store-current-points').textContent = userPoints.toLocaleString();
+            } else {
+                userPointsBox.classList.add('hidden');
+            }
+
+            const grid = document.getElementById('rewards-grid');
+            const rewardsEntries = Object.entries(appState.rewards);
+
+            if (rewardsEntries.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">ยังไม่มีรายการของรางวัลในระบบ</div>`;
+                return;
+            }
+
+            grid.innerHTML = rewardsEntries.map(([id, r]) => {
+                const isOutOfStock = r.stock <= 0;
+                const canAfford = appState.currentUser ? (userPoints >= r.points) : true;
+                
+                return `
+                    <div class="tech-card rounded-3xl overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative h-44 bg-slate-100">
+                                <img src="${r.image}" onerror="this.src='https://placehold.co/400x300/0284C7/FFFFFF?text=Reward'" alt="${r.name}" class="w-full h-full object-cover">
+                                <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold ${isOutOfStock ? 'bg-rose-500 text-white' : 'bg-white/90 text-slate-700 shadow-sm'}">
+                                    ${isOutOfStock ? 'สินค้าหมด' : `คงเหลือ ${r.stock} ชิ้น`}
+                                </span>
+                            </div>
+                            <div class="p-5 space-y-2">
+                                <h3 class="font-bold text-slate-800 text-lg leading-snug">${r.name}</h3>
+                                <div class="flex items-center gap-1.5 text-emerald-600 font-bold text-xl">
+                                    <i data-lucide="award" class="w-5 h-5"></i>
+                                    <span>${r.points.toLocaleString()} แต้ม</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-5 pt-0">
+                            <button 
+                                onclick="requestRedeemReward('${id}')" 
+                                ${isOutOfStock ? 'disabled' : ''}
+                                class="w-full py-3 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 transition ${
+                                    isOutOfStock 
+                                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed' 
+                                        : (!canAfford 
+                                            ? 'bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100' 
+                                            : 'btn-eco-gradient text-white shadow-md')
+                                }">
+                                <i data-lucide="gift" class="w-4 h-4"></i>
+                                <span>${isOutOfStock ? 'ของรางวัลหมด' : (!canAfford ? 'แต้มยังไม่พอแลก' : 'แลกของรางวัล')}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // อัปเดตหน้าแอดมิน
+        function renderAdminDashboard() {
+            const studentList = Object.values(appState.students);
+            const logsList = Object.values(appState.logs).sort((a, b) => b.timestamp - a.timestamp);
+
+            const totalBottles = studentList.reduce((sum, s) => sum + (Number(s.totalBottles) || 0), 0);
+            const totalPoints = studentList.reduce((sum, s) => sum + (Number(s.points) || 0), 0);
+            const totalRedeems = logsList.filter(l => l.type === 'redeem').length;
+
+            document.getElementById('admin-stat-bottles').textContent = totalBottles.toLocaleString();
+            document.getElementById('admin-stat-points').textContent = totalPoints.toLocaleString();
+            document.getElementById('admin-stat-redeems').textContent = totalRedeems.toLocaleString();
+
+            renderAdminStudents();
+
+            // ตารางจัดการรางวัลแอดมิน
+            const rewardsEntries = Object.entries(appState.rewards);
+            document.getElementById('admin-rewards-tbody').innerHTML = rewardsEntries.map(([id, r]) => `
+                <tr>
+                    <td class="p-3"><img src="${r.image}" onerror="this.src='https://placehold.co/80x80/10B981/FFFFFF?text=Gift'" class="w-12 h-12 rounded-xl object-cover"></td>
+                    <td class="p-3 font-semibold text-slate-800">${r.name}</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">${r.points}</td>
+                    <td class="p-3 text-center">${r.stock}</td>
+                    <td class="p-3 text-right space-x-1">
+                        <button onclick="editReward('${id}')" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-100 text-xs font-medium">แก้ไข</button>
+                        <button onclick="deleteReward('${id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-medium">ลบ</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // ตารางประวัติธุรกรรมทั้งหมด
+            document.getElementById('admin-logs-tbody').innerHTML = logsList.map(l => `
+                <tr>
+                    <td class="p-3 text-xs text-slate-500">${formatDate(l.timestamp)}</td>
+                    <td class="p-3 font-medium text-slate-700">${l.studentId} (${l.studentName || '-'})</td>
+                    <td class="p-3">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${l.points >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                            ${l.points >= 0 ? 'รับแต้ม' : 'แลก/หักแต้ม'}
+                        </span>
+                    </td>
+                    <td class="p-3 text-slate-600">${l.description}</td>
+                    <td class="p-3 text-right font-bold ${l.points >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                        ${l.points > 0 ? '+' : ''}${l.points}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.renderAdminStudents = function() {
+            const query = document.getElementById('admin-search-student').value.toLowerCase().trim();
+            const filtered = Object.values(appState.students).filter(s => 
+                s.studentId.toLowerCase().includes(query) || 
+                s.fullName.toLowerCase().includes(query)
+            );
+
+            const tbody = document.getElementById('admin-students-tbody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">ไม่พบข้อมูลนักเรียนที่ค้นหา</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(s => `
+                <tr>
+                    <td class="p-3 font-bold text-sky-700">${s.studentId}</td>
+                    <td class="p-3 font-medium text-slate-800">${s.fullName}</td>
+                    <td class="p-3 text-slate-600">${s.classroom}</td>
+                    <td class="p-3 text-center font-medium">${s.totalBottles || 0}</td>
+                    <td class="p-3 text-center font-bold text-emerald-600">${s.points || 0}</td>
+                    <td class="p-3 text-right space-x-1">
+                        <button onclick="adjustStudentPoints('${s.studentId}', 10)" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 hover:bg-emerald-200 text-xs font-bold" title="เพิ่ม 10 แต้ม (+1 ขวด)">+10</button>
+                        <button onclick="adjustStudentPoints('${s.studentId}', 50)" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold" title="เพิ่ม 50 แต้ม (+5 ขวด)">+50</button>
+                        <button onclick="adjustStudentPoints('${s.studentId}', -10)" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-200 text-xs font-bold" title="ลด 10 แต้ม">-10</button>
+                    </td>
+                </tr>
+            `).join('');
+        };
+
+        // =====================================================================
+        // ฟังก์ชันจัดการการนำทาง (Navigation) และ UI Helpers
+        // =====================================================================
+        window.navigateTo = function(pageName) {
+            // ซ่อนทุกหน้า
+            document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+            
+            // หากเลือกหน้าสมาชิกแต่ยังไม่ล็อกอิน ให้เด้งไปหน้าเข้าสู่ระบบ
+            if (pageName === 'student' && !appState.currentUser) {
+                pageName = 'auth';
+                showToast("กรุณาเข้าสู่ระบบก่อนเข้าหน้าสมาชิก", "info");
+            }
+
+            const target = document.getElementById(`page-${pageName}`);
+            if (target) target.classList.add('active');
+
+            // อัปเดตสีปุ่มเมนู
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.page === pageName) {
+                    btn.classList.add('bg-emerald-50', 'text-emerald-600', 'font-semibold');
+                } else {
+                    btn.classList.remove('bg-emerald-50', 'text-emerald-600', 'font-semibold');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            refreshAllViews();
+        };
+
+        window.toggleMobileMenu = function() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        };
+
+        window.switchAuthTab = function(tab) {
+            const loginForm = document.getElementById('form-login');
+            const regForm = document.getElementById('form-register');
+            const tabLogin = document.getElementById('tab-login');
+            const tabReg = document.getElementById('tab-register');
+
+            if (tab === 'login') {
+                loginForm.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.classList.add('bg-white', 'text-sky-600', 'shadow-sm');
+                tabReg.classList.remove('bg-white', 'text-sky-600', 'shadow-sm');
+            } else {
+                loginForm.classList.add('hidden');
+                regForm.classList.remove('hidden');
+                tabReg.classList.add('bg-white', 'text-emerald-600', 'shadow-sm');
+                tabLogin.classList.remove('bg-white', 'text-sky-600', 'shadow-sm');
+            }
+        };
+
+        window.switchAdminTab = function(tabName) {
+            ['students', 'rewards', 'logs'].forEach(t => {
+                const panel = document.getElementById(`admin-panel-${t}`);
+                const btn = document.getElementById(`admin-tab-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('bg-sky-600', 'text-white', 'shadow-sm');
+                    btn.classList.remove('bg-white', 'text-slate-600');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('bg-sky-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('bg-white', 'text-slate-600');
+                }
+            });
+        };
+
+        function updateAuthUI() {
+            const authBtn = document.getElementById('auth-nav-btn');
+            const logoutBtn = document.getElementById('logout-nav-btn');
+            const navStudentBtn = document.getElementById('nav-student-btn');
+            const mobileStudentBtn = document.getElementById('mobile-student-btn');
+
+            if (appState.currentUser) {
+                authBtn.classList.add('hidden');
+                logoutBtn.classList.remove('hidden');
+                navStudentBtn.classList.remove('hidden');
+                mobileStudentBtn.classList.remove('hidden');
+            } else {
+                authBtn.classList.remove('hidden');
+                logoutBtn.classList.add('hidden');
+                navStudentBtn.classList.add('hidden');
+                mobileStudentBtn.classList.add('hidden');
+            }
+        }
+
+        function updateDbStatus(text, color) {
+            const badge = document.getElementById('db-status-badge');
+            const textEl = document.getElementById('db-status-text');
+            badge.className = `hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-${color}-50 text-${color}-700 border border-${color}-200`;
+            textEl.textContent = text;
+        }
+
+        function checkDbConnection() {
+            if (!isFirebaseReady) {
+                showToast("ยังไม่ได้เชื่อมต่อ Firebase Realtime Database กรุณาตั้งค่า firebaseConfig ในโค้ด", "error");
+                return false;
+            }
+            return true;
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return "-";
+            const d = new Date(timestamp);
+            return d.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: '2-digit' }) + ' ' +
+                   d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ระบบแจ้งเตือน Toast แทน alert()
+        function showToast(message, type = "info") {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: "bg-emerald-600 text-white",
+                error: "bg-rose-600 text-white",
+                info: "bg-sky-600 text-white"
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // ระบบ Modal ยืนยันแทน confirm()
+        let confirmCallback = null;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-modal-title').textContent = title;
+            document.getElementById('confirm-modal-message').textContent = message;
+            confirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        window.closeConfirmModal = function() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            confirmCallback = null;
+        };
+
+        document.getElementById('confirm-modal-yes-btn').addEventListener('click', async () => {
+            if (confirmCallback) await confirmCallback();
+            closeConfirmModal();
+        });
+
+        // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initFirebase();
+        });
+    </script>
+</body>
+</html>
